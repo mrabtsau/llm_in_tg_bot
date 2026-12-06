@@ -2,6 +2,7 @@ import requests
 import json
 from dotenv import load_dotenv
 import os
+import time
 import telebot
 
 
@@ -86,7 +87,16 @@ def echo_all(message):
     
     print(f"User {message.chat.id} get response {content_from_llm}\n")
 
-    bot.reply_to(message, content_from_llm)
+    for attempt in range(2):
+        try:
+            sent = bot.reply_to(message, content_from_llm)
+        except requests.exceptions.Timeout as exc:
+            print(f"Telegram: попытка {attempt + 1}/2 — {type(exc).__name__}")
+            if attempt == 0:
+                time.sleep(2)
+        else:
+            print(f"Telegram: ответ отправлен, message_id={sent.message_id}")
+            break
 
 
 if __name__ == "__main__":
